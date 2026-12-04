@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-
+import { Cart } from "@/components/site/Cart";
 import { Combos } from "@/components/site/Combos";
 import { Cursor } from "@/components/site/Cursor";
 import { Hero } from "@/components/site/Hero";
@@ -14,7 +14,7 @@ import { Testimonials } from "@/components/site/Testimonials";
 import { Gallery } from "@/components/site/Gallery";
 import { Contact, Footer, LoveNotes } from "@/components/site/Sections";
 import { Story } from "@/components/site/Story";
-import { cafe, type Combo } from "@/data/cafe";
+import { cafe, type Combo, type MenuItem } from "@/data/cafe";
 import { useFavourites } from "@/hooks/use-favourites";
 
 const TITLE = "Date Coffee — Romantic Café & Coffee Dates in Your City";
@@ -90,11 +90,46 @@ function scrollToSection(id: string) {
 
 function Index() {
   const favourites = useFavourites();
+
+  const [cart, setCart] = useState<{ item: MenuItem; quantity: number }[]>([]);
   const [preset, setPreset] = useState<{ drinkId: string; nonce: number } | null>(null);
   const [reservationPrefill, setReservationPrefill] = useState<{
     note: string;
     nonce: number;
   } | null>(null);
+
+  const addToCart = (item: MenuItem) => {
+    setCart((currentCart) => {
+      const existing = currentCart.find((line) => line.item.id === item.id);
+
+      if (existing) {
+        return currentCart.map((line) =>
+          line.item.id === item.id ? { ...line, quantity: line.quantity + 1 } : line,
+        );
+      }
+
+      return [...currentCart, { item, quantity: 1 }];
+    });
+  };
+  const increaseQuantity = (id: string) => {
+    setCart((current) =>
+      current.map((line) =>
+        line.item.id === id ? { ...line, quantity: line.quantity + 1 } : line,
+      ),
+    );
+  };
+
+  const decreaseQuantity = (id: string) => {
+    setCart((current) =>
+      current
+        .map((line) => (line.item.id === id ? { ...line, quantity: line.quantity - 1 } : line))
+        .filter((line) => line.quantity > 0),
+    );
+  };
+
+  const removeFromCart = (id: string) => {
+    setCart((current) => current.filter((line) => line.item.id !== id));
+  };
 
   const customiseCombo = (combo: Combo) => {
     setPreset({ drinkId: combo.presetDrinkId, nonce: Date.now() });
@@ -110,11 +145,25 @@ function Index() {
     <div className="overflow-x-clip">
       <Preloader />
       <Cursor />
-      <Nav />
+      <Nav
+        cartCount={cart.reduce((total, line) => total + line.quantity, 0)}
+        onCartClick={() => scrollToSection("cart")}
+      />
       <main>
         <Hero />
         <Story />
-        <MenuSection favourites={favourites.ids} onToggleFavourite={favourites.toggle} />
+        <MenuSection
+          favourites={favourites.ids}
+          onToggleFavourite={favourites.toggle}
+          onAddToCart={addToCart}
+        />
+
+        <Cart
+          items={cart}
+          onIncrease={increaseQuantity}
+          onDecrease={decreaseQuantity}
+          onRemove={removeFromCart}
+        />
         <Quiz favourites={favourites.ids} onToggleFavourite={favourites.toggle} />
         <Combos onCustomise={customiseCombo} />
         <Customise preset={preset} onReserve={reserveCustomOrder} />

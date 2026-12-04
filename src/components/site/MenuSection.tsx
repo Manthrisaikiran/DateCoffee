@@ -1,16 +1,19 @@
 import { useState } from "react";
-import { ArrowUpRight, Heart } from "lucide-react";
+import { ArrowUpRight, Heart, ShoppingBag } from "lucide-react";
 
-import { cafe, categories, formatPrice, menu, type MenuCategory } from "@/data/cafe";
+import { Button } from "@/components/ui/button";
+import { cafe, categories, formatPrice, menu, type MenuCategory, type MenuItem } from "@/data/cafe";
 import { cn } from "@/lib/utils";
 import { DietMark, Reveal, SectionHeading } from "./Decor";
 
 export function MenuSection({
   favourites,
   onToggleFavourite,
+  onAddToCart,
 }: {
   favourites: string[];
   onToggleFavourite: (id: string) => void;
+  onAddToCart: (item: MenuItem) => void;
 }) {
   const [active, setActive] = useState<MenuCategory>("coffee");
   const [onlySaved, setOnlySaved] = useState(false);
@@ -165,6 +168,17 @@ export function MenuSection({
                           What&apos;s inside <ArrowUpRight className="size-3.5" aria-hidden />
                         </a>
                       ) : null}
+
+                      <Button
+                        type="button"
+                        variant="romantic"
+                        size="pill"
+                        className="mt-5 w-full"
+                        onClick={() => onAddToCart(item)}
+                      >
+                        <ShoppingBag className="size-4" aria-hidden />
+                        Add to Cart
+                      </Button>
                     </div>
                   </Reveal>
                 );

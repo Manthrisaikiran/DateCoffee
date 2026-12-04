@@ -18,7 +18,7 @@ export function Hero() {
           width={1024}
           height={1344}
           fetchPriority="high"
-          className="size-full scale-[1.02] object-cover object-center"
+          className="size-full object-cover object-center"
         />
       </div>
       <div
@@ -46,9 +46,8 @@ export function Hero() {
             className="fade-up mt-6 max-w-[19ch] text-[clamp(2.9rem,8.2vw,6.6rem)] leading-[0.94] tracking-[-0.02em] text-balance"
             style={{ "--delay": "180ms" } as CSSProperties}
           >
-            Where every sip <em className="font-normal text-blush italic">becomes a story.</em>
+            Every Cup Has a <em className="font-normal text-blush italic">Love Story.</em>
           </h1>
-
           <p
             className="fade-up mt-7 max-w-xl text-base leading-relaxed text-cream/80 sm:text-lg"
             style={{ "--delay": "300ms" } as CSSProperties}

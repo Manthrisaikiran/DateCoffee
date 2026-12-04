@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Heart, Menu as MenuIcon, Phone, X } from "lucide-react";
+import { Heart, Menu as MenuIcon, Phone, ShoppingBag, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cafe, navLinks } from "@/data/cafe";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Decor";
 
-export function Nav() {
+export function Nav({ cartCount, onCartClick }: { cartCount: number; onCartClick: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -67,6 +67,25 @@ export function Nav() {
         </nav>
 
         <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onCartClick}
+            aria-label={`Open shopping cart, ${cartCount} items`}
+            className={cn(
+              "relative inline-flex size-11 items-center justify-center rounded-full border transition-colors",
+              solid
+                ? "border-espresso/20 hover:bg-espresso/5"
+                : "border-cream/40 hover:bg-cream/10",
+            )}
+          >
+            <ShoppingBag className="size-5" aria-hidden />
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-rose text-[10px] font-semibold text-cream">
+                {cartCount > 99 ? "99+" : cartCount}
+              </span>
+            )}
+          </button>
+
           <Button
             asChild
             variant="burgundy"
@@ -77,6 +96,7 @@ export function Nav() {
               <Heart className="fill-current" aria-hidden /> Reserve
             </a>
           </Button>
+
           <button
             type="button"
             className={cn(
@@ -93,7 +113,6 @@ export function Nav() {
         </div>
       </div>
 
-      {/* Mobile slide-in panel */}
       <div
         className={cn(
           "fixed inset-0 top-20 z-40 xl:hidden",
@@ -143,11 +162,25 @@ export function Nav() {
           </nav>
 
           <div className="mt-8 space-y-3">
+            <Button
+              type="button"
+              variant="romantic"
+              size="pill"
+              className="w-full"
+              onClick={() => {
+                setOpen(false);
+                onCartClick();
+              }}
+            >
+              <ShoppingBag aria-hidden /> View Cart ({cartCount})
+            </Button>
+
             <Button asChild variant="burgundy" size="pill" className="w-full">
               <a href="#reserve" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
                 <Heart className="fill-current" aria-hidden /> Reserve a table
               </a>
             </Button>
+
             <a
               href={`tel:${cafe.phone.replace(/\s/g, "")}`}
               tabIndex={open ? 0 : -1}
